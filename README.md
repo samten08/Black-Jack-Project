@@ -40,7 +40,11 @@ classDiagram
         -Deck deck
         -Player player
         -Player dealer
+        -int chips
+        -int bet
         +Game(playerName)
+        -getBet() int
+        -playRound() void
         -askYesNo(question) bool
         +play() void
         +dealFirstCards() void

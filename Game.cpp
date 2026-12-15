@@ -21,7 +21,60 @@ bool Game::askYesNo(string question) {
     return false;
 }
 
+int Game::getBet() {
+    int amount;
+    cout << "How many chips do you want to bet? ";
+
+    while (true) {
+        cin >> amount;
+        if (cin.fail()) {
+            if (cin.eof() || cin.bad()) {
+                return 0;
+            }
+            cin.clear();
+            amount = 0;
+        }
+
+        string extra;
+        getline(cin, extra);
+        for (char letter : extra) {
+            if (letter != ' ' && letter != '\t') {
+                amount = 0;
+            }
+        }
+
+        if (amount >= 1 && amount <= chips) {
+            return amount;
+        }
+        cout << "Enter a whole number from 1 to " << chips << ": ";
+    }
+}
+
 void Game::play() {
+    cout << "You have " << chips << " chips." << endl;
+    while (chips > 0) {
+        bet = getBet();
+        if (bet == 0) {
+            return;
+        }
+
+        playRound();
+        cout << "Chips left: " << chips << endl;
+        if (chips == 0) {
+            cout << "You ran out of chips. Game over!" << endl;
+            return;
+        }
+        if (!askYesNo("Play again?")) {
+            return;
+        }
+    }
+}
+
+void Game::playRound() {
+    player.clearHand();
+    dealer.clearHand();
+    deck = Deck();
+
     if (askYesNo("Do you want to play DemoPairs?")) {
         cout << "DemoPairs: preset cards for a split Aces demo." << endl;
         deck.prepareDemoPairs();
@@ -33,7 +86,12 @@ void Game::play() {
 
     bool split = false;
     if (player.canSplit()) {
-        split = askYesNo("Split this pair?");
+        if (bet <= chips / 2) {
+            cout << "Each hand costs " << bet << " chips." << endl;
+            split = askYesNo("Split this pair?");
+        } else {
+            cout << "Not enough chips for a second bet." << endl;
+        }
     }
 
     if (split) {
@@ -108,15 +166,13 @@ void Game::dealerTurn() {
 void Game::showWinner(int playerTotal) {
     int dealerTotal = dealer.getTotal();
 
-    if (playerTotal > 21) {
-        cout << "Dealer wins." << endl;
-    } else if (dealer.isBust() == true) {
-        cout << "You win!" << endl;
-    } else if (playerTotal > dealerTotal) {
-        cout << "You win!" << endl;
-    } else if (dealerTotal > playerTotal) {
-        cout << "Dealer wins." << endl;
+    if (playerTotal > 21 || (dealerTotal <= 21 && dealerTotal > playerTotal)) {
+        chips -= bet;
+        cout << "You lost " << bet << " chips." << endl;
+    } else if (dealerTotal > 21 || playerTotal > dealerTotal) {
+        chips += bet;
+        cout << "You won " << bet << " chips!" << endl;
     } else {
-        cout << "It's a tie." << endl;
+        cout << "It's a tie. You keep your bet." << endl;
     }
 }

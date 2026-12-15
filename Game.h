@@ -5,18 +5,23 @@
 #include "Deck.h"
 #include "Player.h"
 
-// Runs one round of Blackjack.
+// Runs the game and keeps track of chips.
 class Game {
 private:
     Deck deck;
     Player player;
     Player dealer;
+    int chips = 100;
+    int bet = 0;
+
+    int getBet();
+    void playRound();
     bool askYesNo(std::string question);
 
 public:
     Game(std::string playerName);
 
-    void play();            // runs the whole round
+    void play();
     void dealFirstCards();  // 2 cards each
     void playerTurn(Player& hand);
     void dealerTurn();
