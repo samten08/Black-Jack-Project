@@ -17,7 +17,9 @@ public:
 
     std::string getName() const;
     void addCard(Card card);
-    int getTotal() const;     // Ace counts as 1 or 11
+    bool canSplit() const;
+    void splitHand(Player& secondHand);
+    int getTotal() const;
     bool isBust() const;      // over 21
     bool isBlackjack() const; // 21 with 2 cards
     bool wantsToHit();        // dealer: under 17. you: ask

@@ -16,10 +16,36 @@ void Player::addCard(Card card) {
     cards.push_back(card);
 }
 
+bool Player::canSplit() const {
+    if (cards.size() != 2) {
+        return false;
+    }
+
+    string firstRank = cards[0].getRank();
+    string secondRank = cards[1].getRank();
+    return firstRank == secondRank;
+}
+
+void Player::splitHand(Player& secondHand) {
+    if (canSplit()) {
+        secondHand.addCard(cards[1]);  // Move the second card to the new hand.
+        cards.pop_back();
+    }
+}
+
 int Player::getTotal() const {
     int total = 0;
+    bool hasAce = false;
     for (int i = 0; i < cards.size(); i++) {
         total = total + cards[i].getValue();
+        if (cards[i].getRank() == "A") {
+            hasAce = true;
+        }
+    }
+
+    // Each Ace starts at 1. Count one as 11 if it fits.
+    if (hasAce && total + 10 <= 21) {
+        total += 10;
     }
     return total;
 }

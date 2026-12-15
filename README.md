@@ -12,6 +12,8 @@ classDiagram
     class Deck {
         -vector~Card~ cards
         +Deck()
+        -setDemoCard(dealNumber, rank) void
+        +prepareDemoPairs() void
         +shuffle() void
         +dealCard() Card
         +cardsLeft() int
@@ -24,6 +26,8 @@ classDiagram
         +Player(name, isDealer)
         +getName() string
         +addCard(card) void
+        +canSplit() bool
+        +splitHand(secondHand) void
         +getTotal() int
         +isBust() bool
         +isBlackjack() bool
@@ -37,11 +41,12 @@ classDiagram
         -Player player
         -Player dealer
         +Game(playerName)
+        -askYesNo(question) bool
         +play() void
         +dealFirstCards() void
-        +playerTurn() void
+        +playerTurn(hand) void
         +dealerTurn() void
-        +showWinner() void
+        +showWinner(playerTotal) void
     }
 
     Deck "1" *-- "0..52" Card

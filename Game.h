@@ -11,15 +11,16 @@ private:
     Deck deck;
     Player player;
     Player dealer;
+    bool askYesNo(std::string question);
 
 public:
     Game(std::string playerName);
 
     void play();            // runs the whole round
     void dealFirstCards();  // 2 cards each
-    void playerTurn();
+    void playerTurn(Player& hand);
     void dealerTurn();
-    void showWinner();
+    void showWinner(int playerTotal);
 };
 
 #endif

@@ -6,16 +6,64 @@ using namespace std;
 Game::Game(string playerName) : player(playerName, false), dealer("Dealer", true) {
 }
 
-void Game::play() {
-    deck.shuffle();
-    dealFirstCards();
-    playerTurn();
+bool Game::askYesNo(string question) {
+    string answer;
+    cout << question << " (y/n): ";
+    while (cin >> answer) {
+        if (answer == "y" || answer == "Y") {
+            return true;
+        }
+        if (answer == "n" || answer == "N") {
+            return false;
+        }
+        cout << "Please enter y or n: ";
+    }
+    return false;
+}
 
-    if (player.isBust() == false) {
-        dealerTurn();
+void Game::play() {
+    if (askYesNo("Do you want to play DemoPairs?")) {
+        cout << "DemoPairs: preset cards for a split Aces demo." << endl;
+        deck.prepareDemoPairs();
+    } else {
+        deck.shuffle();
+    }
+    dealFirstCards();
+    player.showHand();
+
+    bool split = false;
+    if (player.canSplit()) {
+        split = askYesNo("Split this pair?");
     }
 
-    showWinner();
+    if (split) {
+        Player secondHand(player.getName(), false);
+        player.splitHand(secondHand);
+        player.addCard(deck.dealCard());
+        secondHand.addCard(deck.dealCard());
+
+        cout << "Hand 1" << endl;
+        player.showHand();
+        playerTurn(player);
+        cout << "Hand 2" << endl;
+        secondHand.showHand();
+        playerTurn(secondHand);
+
+        if (!player.isBust() || !secondHand.isBust()) {
+            dealerTurn();
+        }
+
+        cout << "Hand 1: ";
+        showWinner(player.getTotal());
+        cout << "Hand 2: ";
+        showWinner(secondHand.getTotal());
+    } else {
+        playerTurn(player);
+        if (!player.isBust()) {
+            dealerTurn();
+        }
+        showWinner(player.getTotal());
+    }
 }
 
 void Game::dealFirstCards() {
@@ -25,18 +73,16 @@ void Game::dealFirstCards() {
     dealer.addCard(deck.dealCard());
 }
 
-void Game::playerTurn() {
-    player.showHand();
-
+void Game::playerTurn(Player& hand) {
     bool keepGoing = true;
     while (keepGoing == true) {
-        if (player.isBust() == true) {
+        if (hand.isBust() == true) {
             cout << "You went over 21. You bust!" << endl;
             keepGoing = false;
-        } else if (player.wantsToHit() == true) {
+        } else if (hand.wantsToHit() == true) {
             Card newCard = deck.dealCard();
-            player.addCard(newCard);
-            player.showHand();
+            hand.addCard(newCard);
+            hand.showHand();
         } else {
             keepGoing = false;
         }
@@ -59,11 +105,10 @@ void Game::dealerTurn() {
     }
 }
 
-void Game::showWinner() {
-    int playerTotal = player.getTotal();
+void Game::showWinner(int playerTotal) {
     int dealerTotal = dealer.getTotal();
 
-    if (player.isBust() == true) {
+    if (playerTotal > 21) {
         cout << "Dealer wins." << endl;
     } else if (dealer.isBust() == true) {
         cout << "You win!" << endl;
